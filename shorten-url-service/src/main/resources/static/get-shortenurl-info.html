@@ -5,14 +5,40 @@
   <title>단축 URL 단건 정보 조회</title>
 </head>
 <body>
-  <form>
-    <input type="text" id="shortenurl-key">
+  <form onsubmit="return getShortenurlInfo();">
+    <input type="text" id="shortenurl-key" required>
     <input type="submit">
   </form>
   <div id="shortenurl-info">
-    원본 URL :
-    단축 URL의 KEY :
-    사용 횟수 :
+
   </div>
+  <script>
+    function getShortenurlInfo() {
+      const shortenurlKey = document.querySelector('#shortenurl-key').value;
+
+      fetch('/shortenUrl/' + shortenurlKey, {
+        method: 'GET',
+      })
+      .then(response => {
+        if (response.status === 200) {
+          response.json().then(data => {
+            const shortenurlInfoDom = document.querySelector('#shortenurl-info');
+            shortenurlInfoDom.innerText = `
+              원본 URL : ${data.originalUrl}
+              단축 URL의 KEY : ${data.shortenUrlKey}
+              사용 횟수 : ${data.redirectCount}
+            `
+          });
+        } else {
+          console.error('request failed');
+        }
+      })
+      .catch(error => {
+        console.error('request failed', error);
+      });
+
+      return false;
+    }
+  </script>
 </body>
 </html>

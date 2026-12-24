@@ -5,10 +5,40 @@
   <title>단축 URL 생성</title>
 </head>
 <body>
-  <form>
+  <form onsubmit="return createShortenurl();">
     <input type="url" id="url-input">
     <input type="submit">
   </form>
   <span id="created-shortenurl"></span>
+  <script>
+    function createShortenurl() {
+      const url = document.querySelector('#url-input').value;
+      const requestObject = { originalUrl: url };
+
+      fetch('/shortenUrl', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(requestObject)
+      })
+      .then(response => {
+        if (response.status === 200) {
+          response.json().then(data => {
+            const createdShortenurlDom = document.querySelector('#created-shortenurl');
+            const shortenurl = window.location.protocol + "//" + window.location.host + "/" + data.shortenUrlKey;
+            createdShortenurlDom.innerText = shortenurl;
+          });
+        } else {
+          console.error('request failed');
+        }
+      })
+      .catch(error => {
+        console.error('request failed', error);
+      });
+
+      return false;
+    }
+  </script>
 </body>
 </html>
